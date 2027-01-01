@@ -16,7 +16,8 @@ class CadBlueprintServiceProvider extends PackageServiceProvider
         $package
             ->name(static::$name)
             ->hasConfigFile('cad-blueprint')
-            ->hasViews('filament-cad-blueprint');
+            ->hasViews('filament-cad-blueprint')
+            ->hasTranslations();
     }
 
     public function packageBooted(): void

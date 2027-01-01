@@ -1,4 +1,4 @@
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
-  - cad-blueprint@0.3.0
+  - cad-blueprint@0.3.2

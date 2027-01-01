@@ -28,7 +28,7 @@ Render interactive engineering drawings, product configurator blueprints, cross-
 - **Infolist & Form Components:** Ready-to-use `CadEntry` for read-only views and `CadViewerField` for reactive Livewire forms.
 - **Two-Way Livewire Integration:** Automatically updates the drawing when Livewire state changes (preserving current zoom/pan) and dispatches `cad-object-selected` events when users click entities with an `id`.
 - **Built-in Export:** One-click download to **SVG** (paper-accurate millimeters) and **DXF** (R2007 UTF-8 / R2000).
-- **Layer Control:** Show, hide, or isolate CAD layers (`Outline`, `Axes`, `Dimensions`, `Hatching`) directly in the viewer.
+- **Layers:** Drawings keep their CAD layers; layers hidden in the document stay hidden in the viewer.
 - **Zero Node.js Requirement:** Pre-compiled standalone ESM bundle included — works out of the box via `php artisan filament:assets`.
 
 ## Installation
@@ -54,11 +54,11 @@ Use `CadEntry` inside your resource Infolist to display a blueprint stored as a 
 
 ```php
 use MaximTsatsura\FilamentCadBlueprint\Infolists\Components\CadEntry;
-use Filament\Infolists\Infolist;
+use Filament\Schemas\Schema;
 
-public static function infolist(Infolist $infolist): Infolist
+public static function infolist(Schema $schema): Schema
 {
-    return $infolist->schema([
+    return $schema->components([
         CadEntry::make('drawing_json')
             ->label('Engineering Blueprint')
             ->height('600px')
@@ -75,11 +75,11 @@ Use `CadViewerField` inside Filament forms. When the underlying state is updated
 
 ```php
 use MaximTsatsura\FilamentCadBlueprint\Forms\Components\CadViewerField;
-use Filament\Forms\Form;
+use Filament\Schemas\Schema;
 
-public static function form(Form $form): Form
+public static function form(Schema $schema): Schema
 {
-    return $form->schema([
+    return $schema->components([
         CadViewerField::make('drawing_json')
             ->label('Product Blueprint')
             ->height('550px')
@@ -115,24 +115,23 @@ public function onCadObjectSelected(string $id, ?string $layer, array $point): v
 }
 ```
 
-### Panel Plugin Registration (Optional)
+### Defaults
 
-While `CadEntry` and `CadViewerField` work as standalone components out of the box, you can optionally register the plugin in your `PanelProvider` to configure panel-wide defaults:
+`config/cad-blueprint.php` sets the defaults used when a component does not override them:
 
 ```php
-use MaximTsatsura\FilamentCadBlueprint\CadBlueprintPlugin;
-
-public function panel(Panel $panel): Panel
-{
-    return $panel
-        // ...
-        ->plugin(
-            CadBlueprintPlugin::make()
-                ->defaultScale('1:10')
-                ->gost(true)
-        );
-}
+return [
+    'default_height' => '500px',
+    'toolbar' => true,
+    'paper_color' => '#ffffff',
+];
 ```
+
+The scale and GOST styles are part of the drawing itself and are set when it is generated.
+
+### Saving
+
+`CadViewerField` only displays the drawing and saves its state unchanged. If the drawing is stored elsewhere, add `->dehydrated(false)`.
 
 ## Generating Blueprints (`cad-blueprint`)
 

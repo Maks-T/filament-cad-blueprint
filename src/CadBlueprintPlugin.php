@@ -28,12 +28,14 @@ class CadBlueprintPlugin implements Plugin
         return 'cad-blueprint';
     }
 
+    /** @deprecated No effect: the scale and GOST styles are stored in the drawing itself. */
     public function defaultScale(string $scale): static
     {
         $this->defaultScale = $scale;
         return $this;
     }
 
+    /** @deprecated No effect: the scale and GOST styles are stored in the drawing itself. */
     public function gost(bool $condition = true): static
     {
         $this->gost = $condition;
