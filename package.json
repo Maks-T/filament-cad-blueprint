@@ -7,7 +7,7 @@
         "dev": "tsup --watch"
     },
     "dependencies": {
-        "cad-blueprint": "^0.3.2"
+        "cad-blueprint": "^0.4.0"
     },
     "devDependencies": {
         "tsup": "^8.5.1",

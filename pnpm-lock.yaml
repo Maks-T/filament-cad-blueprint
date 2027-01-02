@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       cad-blueprint:
-        specifier: ^0.3.2
-        version: 0.3.2
+        specifier: ^0.4.0
+        version: 0.4.0
     devDependencies:
       tsup:
         specifier: ^8.5.1
@@ -461,8 +461,8 @@ packages:
     resolution: {integrity: sha512-b6Ilus+c3RrdDk+JhLKUAQfzzgLEPy6wcXqS7f/xe1EETvsDP6GORG7SFuOs6cID5YkqchW/LXZbX5bc8j7ZcQ==}
     engines: {node: '>=8'}
 
-  cad-blueprint@0.3.2:
-    resolution: {integrity: sha512-qje0SMA5ITfZ1pyIfupvP73sfY5OHspui2EhfcFcYxvb2ti7ckEB8Z140H1mbMxVM2pZvxUVek72OO9WtGZhOg==}
+  cad-blueprint@0.4.0:
+    resolution: {integrity: sha512-1VXvhQCmvvX2TIWrZ8B4S/ygXYjOmmupZCEDNCfe5FclNIeHP8oZqeTZXJL2Gl34Z8Cx6utTs35CwrH05HIj1w==}
     engines: {node: '>=18'}
     peerDependencies:
       three: '>=0.150.0'
@@ -900,7 +900,7 @@ snapshots:
 
   cac@6.7.14: {}
 
-  cad-blueprint@0.3.2:
+  cad-blueprint@0.4.0:
     dependencies:
       fflate: 0.8.3
 
