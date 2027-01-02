@@ -28,7 +28,10 @@ Render interactive engineering drawings, product configurator blueprints, cross-
 - **Infolist & Form Components:** Ready-to-use `CadEntry` for read-only views and `CadViewerField` for reactive Livewire forms.
 - **Two-Way Livewire Integration:** Automatically updates the drawing when Livewire state changes (preserving current zoom/pan) and dispatches `cad-object-selected` events when users click entities with an `id`.
 - **Built-in Export:** One-click download to **SVG** (paper-accurate millimeters) and **DXF** (R2007 UTF-8 / R2000).
-- **Layers:** Drawings keep their CAD layers; layers hidden in the document stay hidden in the viewer.
+- **Layers, Sheets & Ruler:** Toggle layers, switch sheets and measure distances with snapping to endpoints, midpoints and centers.
+- **Dark Screen:** The drawing follows the Filament theme like the AutoCAD model space: dark background, black lines turn white. Exported files keep their print colors.
+- **Plot Styles:** AutoCAD `.ctb` files, built-in presets or your own color rules.
+- **Show a Part:** An estimate row can zoom to its part on the drawing with one `cad-zoom-to` event.
 - **Zero Node.js Requirement:** Pre-compiled standalone ESM bundle included — works out of the box via `php artisan filament:assets`.
 
 ## Installation
@@ -92,13 +95,48 @@ public static function form(Schema $schema): Schema
 
 ### Dynamic Configuration with Closures
 
-All configuration methods (`height()`, `toolbar()`, `paperColor()`, `fitMargin()`) accept closures that receive standard Filament utilities (`$record`, `$get`, `$state`):
+All configuration methods (`height()`, `toolbar()`, `theme()`, `plotStyle()`, `paperColor()`, `fitMargin()`) accept closures that receive standard Filament utilities (`$record`, `$get`, `$state`):
 
 ```php
 CadEntry::make('drawing_json')
     ->height(fn ($record): string => $record->is_detailed ? '750px' : '450px')
     ->toolbar(fn (): bool => auth()->user()->can('export_blueprints'))
 ```
+
+### Toolbar
+
+```php
+->toolbar()                                   // every button (default)
+->toolbar('basic')                            // fit, zoom, SVG, DXF
+->toolbar(['sheets', 'fit', 'zoom', 'measure']) // also: layers, theme, svg, dxf
+->toolbar(false)                              // no toolbar
+```
+
+### Theme and Plot Style
+
+```php
+->theme('auto')                               // follows the Filament panel (default), or 'light' / 'dark'
+->plotStyle('dark-colors')                    // light screen colors become readable on white paper
+->plotStyle('monochrome')                     // everything in black
+->plotStyle(resource_path('cad/print.ctb'))   // AutoCAD color-dependent plot style table
+->plotStyle([2 => '#7d6900', 52 => ['color' => '#7d6900', 'lineWeight' => 0.18]]) // by AutoCAD color index
+```
+
+The plot style applies to the light screen and to the saved SVG. DXF keeps the original colors, so AutoCAD can apply its own `.ctb`. The contents of the `.ctb` file are sent to the browser.
+
+### Showing a Part on the Drawing
+
+Dispatch `cad-zoom-to` with the entity's `id`: the viewer switches to the right sheet, zooms to the part and highlights it. For example, from a row of an estimate table on the same page:
+
+```php
+use Filament\Actions\Action;
+use Illuminate\Support\Js;
+
+Action::make('show')
+    ->alpineClickHandler(fn ($record): string => "\$dispatch('cad-zoom-to', { id: " . Js::from($record->part_id) . ' })')
+```
+
+Or from a Livewire component: `$this->dispatch('cad-zoom-to', id: $partId)`. If the page has several drawings, add the component name: `viewer: 'drawing_json'`.
 
 ### Listening to Object Selection in Livewire
 
@@ -115,6 +153,10 @@ public function onCadObjectSelected(string $id, ?string $layer, array $point): v
 }
 ```
 
+### Upgrading from 1.0
+
+Nothing needs to change in your code. The full toolbar and the dark screen in dark panels are now on by default. To keep the previous look, set `'toolbar' => 'basic'` and `'theme' => 'light'` in `config/cad-blueprint.php`.
+
 ### Defaults
 
 `config/cad-blueprint.php` sets the defaults used when a component does not override them:
@@ -124,8 +166,12 @@ return [
     'default_height' => '500px',
     'toolbar' => true,
     'paper_color' => '#ffffff',
+    'theme' => 'auto',
+    'plot_style' => null,
 ];
 ```
+
+The viewer speaks English and Russian according to the Laravel locale.
 
 The scale and GOST styles are part of the drawing itself and are set when it is generated.
 
